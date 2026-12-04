@@ -144,8 +144,41 @@ const editDepartment = async (userId, departmentId, data) => {
     }
 }
 
+const departmentStatus = async (userId, departmentId) => {
+    const userAuth = await user.findById(userId);
+    
+    if (!userAuth) {
+        throw new AppError('User not found', 404)
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(departmentId)) {
+        throw new AppError('Invalid department', 400)
+    }
+
+    const existingDepartment = await Department.findById(departmentId)
+
+    let isStatus;
+    let msg;
+
+    if (existingDepartment.isActive) {
+        isStatus = false;
+        msg = 'Department successfully deactivated'
+    } else {
+        isStatus = true;
+        msg = 'Department successfully activated'
+    }
+
+    existingDepartment.isActive = isStatus;
+    await exisitingDepartment.save()
+
+    return {
+        department: existingDepartment,
+        msg
+    }
+}
 module.exports = {
     addDepartment,
     allDepartment,
-    editDepartment
+    editDepartment,
+    departmentStatus
 }

@@ -54,7 +54,9 @@ const Department_Status = async (req, res, next) => {
         const userId = req.user.id;
         const departmentId = req.params;
         
-        // const result = await
+        const result = await departmentService.departmentStatus(userId, departmentId)
+
+        res.success(result.department, result.msg)
     } catch (e) {
         console.log(e)
         next (e)

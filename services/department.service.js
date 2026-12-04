@@ -70,7 +70,11 @@ const allDepartment = async (userId, page, pageSize, search) => {
     .populate('createdBy', 'firstName lastName email')
     .populate('lastUpdatedBy', 'firstName lastName email')
 
-    return departments;
+    const total = departments.length;
+    const activeTotal = departments.filter((dept) => dept.isActive).length
+    const inActiveTotal = total-activeTotal
+
+    return { departments, total, activeTotal, inActiveTotal };
 
 }
 
@@ -107,7 +111,7 @@ const editDepartment = async (userId, departmentId, data) => {
 
 
     const existingDepartment = await Department.findOne({
-        faculty: uniqueCheck(data.department),
+        department: uniqueCheck(data.department),
         _id: {
             $ne: departmentId
         }

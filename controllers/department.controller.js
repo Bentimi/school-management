@@ -52,7 +52,7 @@ const edit_Department = async (req, res, next) => {
 const Department_Status = async (req, res, next) => {
     try {
         const userId = req.user.id;
-        const departmentId = req.params;
+        const departmentId = req.params.id;
         
         const result = await departmentService.departmentStatus(userId, departmentId)
 

@@ -67,8 +67,8 @@ const allDepartment = async (userId, page, pageSize, search) => {
 
     const departments = await Department.find()
     .populate('faculty', 'faculty')
-    .populate('createdBy', 'firstName lastName email')
-    .populate('lastUpdatedBy', 'firstName lastName email')
+    .populate('createdBy', 'first_name last_name email')
+    .populate('lastUpdatedBy', 'first_name last_name email')
 
     const total = departments.length;
     const activeTotal = departments.filter((dept) => dept.isActive).length
@@ -132,8 +132,8 @@ const editDepartment = async (userId, departmentId, data) => {
         }
     )
     .populate('faculty', 'faculty')
-    .populate('createdBy', 'firstName lastName email')
-    .populate('lastUpdatedBy', 'firstName lastName email')
+    .populate('createdBy', 'first_name last_name email')
+    .populate('lastUpdatedBy', 'first_name last_name email')
 
     if (!updatedDepartment) {
         throw new AppError("Faculty do not exist", 404)
@@ -145,7 +145,7 @@ const editDepartment = async (userId, departmentId, data) => {
 }
 
 const departmentStatus = async (userId, departmentId) => {
-    const userAuth = await user.findById(userId);
+    const userAuth = await User.findById(userId);
     
     if (!userAuth) {
         throw new AppError('User not found', 404)
@@ -169,7 +169,7 @@ const departmentStatus = async (userId, departmentId) => {
     }
 
     existingDepartment.isActive = isStatus;
-    await exisitingDepartment.save()
+    await existingDepartment.save()
 
     return {
         department: existingDepartment,

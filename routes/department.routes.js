@@ -12,5 +12,6 @@ const isAuth = passport.authenticate('jwt', { session: false });
 router.post('/add', csrfProtection, isAuth, departmentData.addDepartment, departmentController.add_Department);
 router.get('/', csrfProtection, isAuth, departmentController.all_Department);
 router.put('/:id', csrfProtection, isAuth, departmentData.addDepartment, departmentController.edit_Department);
+router.put('/:id', csrfProtection, isAuth, departmentController.Department_Status);
 
 module.exports = router;

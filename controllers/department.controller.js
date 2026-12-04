@@ -48,8 +48,21 @@ const edit_Department = async (req, res, next) => {
         next(e)
     }
 }
+
+const Department_Status = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        const departmentId = req.params;
+        
+        // const result = await
+    } catch (e) {
+        console.log(e)
+        next (e)
+    }
+}
 module.exports = {
     add_Department,
     all_Department,
-    edit_Department
+    edit_Department,
+    Department_Status
 }

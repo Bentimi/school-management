@@ -64,7 +64,9 @@ const editUserSchema = joi.object({
     .valid('married', 'single', 'divorced', 'complicated').required(),
     country: joi.string()
     .valid('Nigeria', 'Ghana', 'Niger', 'Others').required(),
-    address: joi.string().trim().max(250).optional()
+    address: joi.string().trim().max(250).optional(),
+    department: joi.string().trim().required(),
+    faculty: joi.string().trim().required(),
 })
 
 const addUserSchema = joi.object({

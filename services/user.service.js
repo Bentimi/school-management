@@ -1,6 +1,7 @@
 const User = require("../models/user.model");
 const BlacklistedToken = require("../models/blacklist.model");
 const RefreshToken = require("../models/refreshToken.model");
+const Department = require("../models/department.model");
 const bcrypt = require("bcryptjs");
 const dotenv = require("dotenv");
 const crypto = require("crypto");
@@ -425,10 +426,27 @@ const editUser = async (userId, data, targetId) => {
         data.phone_number = normalizePhoneNumber(data.phone_number)
         data.next_Of_Kin_Number = normalizePhoneNumber(data.next_Of_Kin_Number)
     }
+    const { department: departmentData, faculty: facultyData, ...restData } = data;
+    const existingDepartment = await Department.findOne({
+        department: departmentData
+    }).populate('faculty', 'faculty')
+
+    if (!existingDepartment) {
+        throw new AppError("Department do not exist", 404)
+    }
+
+    // console.log(data.faculty)
+    console.log(existingDepartment)
+    if (facultyData !== existingDepartment.faculty.faculty) {
+        throw new AppError("Faculty do not exist", 404)
+    }
+
     const updatedUser = await User.findByIdAndUpdate(
         targetId,
         {
-            ...data
+            ...restData,
+            department: existingDepartment._id,
+            faculty: existingDepartment.faculty._id
         },
         {
             new: true,

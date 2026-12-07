@@ -30,6 +30,16 @@ const courseSchema = new mongoose.Schema({
     isActive: {
         type: Boolean,
         default: false
+    },
+    depaertment: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Department',
+        required: true
+    },
+    faculty: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Faculty',
+        required: true
     }
 }, {
     timestamps: true,

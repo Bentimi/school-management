@@ -103,15 +103,17 @@ const loginUser = async (data) => {
 
 // User profile
 const userProfile = async (userId) => {
-    const user = await User.findById(userId).select('-password -resetToken -resetExpires');
+    const user = await User.findById(userId).select('-password -resetToken -resetExpires')
+    .populate('department', 'department faculty');
 
+    // console.log(user)
     if (!user) {
         throw new AppError("User not found", 404);
     }
 
-    // if (!user.active) {
-    //     throw new AppError("Unauthorized", 401);
-    // } 
+    if (!user.active) {
+        throw new AppError("Unauthorized", 401);
+    } 
     
     return user;
 }
@@ -354,7 +356,7 @@ const getUsers = async (userId, page, pageSize, search) => {
         throw new AppError("Unauthorized user", 401);
     }
 
-    const user = await User.findById(userId)
+    const user = await User.findById(userId).populate('department', 'department')
     if (!user) {
         throw new AppError("User not found", 404)
     }
@@ -390,6 +392,7 @@ const getUsers = async (userId, page, pageSize, search) => {
 
     
     const users = await User.find(queryFilter)
+    .populate('department', 'department faculty')
     .sort({ createdAt: -1 })
     .skip((page - 1) * pageSize)
     .limit(pageSize)
@@ -435,8 +438,6 @@ const editUser = async (userId, data, targetId) => {
         throw new AppError("Department do not exist", 404)
     }
 
-    // console.log(data.faculty)
-    console.log(existingDepartment)
     if (facultyData !== existingDepartment.faculty.faculty) {
         throw new AppError("Faculty do not exist", 404)
     }
@@ -449,10 +450,10 @@ const editUser = async (userId, data, targetId) => {
             faculty: existingDepartment.faculty._id
         },
         {
-            new: true,
+            returnDocument: 'after',
             runValidatords:true
         }
-    ).select('-password -resetToken -resetExpires')
+    ).select('-password -resetToken -resetExpires').populate('department', 'department')
 
     return {
         user: updatedUser
@@ -468,7 +469,7 @@ const usersProfile = async (userId, targetId) => {
         throw new AppError('Invalid user', 400)
     }
 
-    const userAuth = await User.findById(userId);
+    const userAuth = await User.findById(userId).populate('department', 'department faculty')
     if (!userAuth) {
         throw new AppError("User does not exist", 400)
     }
@@ -481,7 +482,7 @@ const usersProfile = async (userId, targetId) => {
     if ((allowedRole.includes(userAuth.role)) && (userId !== targetId)) {
         throw new AppError('Forbidden Access', 403)
     }
-    const user = await User.findById(targetId).select('-password -resetToken -resetExpires');
+    const user = await User.findById(targetId).select('-password -resetToken -resetExpires').populate('department', 'department faculty');
 
     if (!user) {
         throw new AppError("User not found", 404);

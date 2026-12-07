@@ -93,7 +93,7 @@ const userSchema = new mongoose.Schema({
     },
     department: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'department',
+        ref: 'Department',
         required: false,
         default: null
     },

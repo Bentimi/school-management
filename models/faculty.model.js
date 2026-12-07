@@ -26,4 +26,9 @@ const facultySchema = new mongoose.Schema({
     versionKey: false
 });
 
+facultySchema.virtual('departments', {
+    ref: 'Department',
+    localField: '_id',
+    foreignField: 'faculty'
+})
 module.exports = mongoose.model('Faculty', facultySchema);

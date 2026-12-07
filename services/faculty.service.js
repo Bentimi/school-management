@@ -65,6 +65,7 @@ const allFaculty = async (userId, page, pageSize,search) => {
     }
 
     const faculty = await Faculty.find(queryFilter)
+    .populate("departments", 'department')
     .populate("lastUpdatedBy", "first_name last_name email")
         .populate("createdBy", "first_name last_name email")
         .sort({ updatedAt: -1 })

@@ -28,7 +28,7 @@ const all_faculty = async (req, res, next) => {
         const result = await facultyService.allFaculty(userId, page, pageSize, search);
         res.success(result, "Data successfully retrieved")
     } catch (e) {
-        // console.log(e)
+        console.log(e)
         next (e)
     }
 }

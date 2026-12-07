@@ -1,3 +1,4 @@
+const { required } = require("joi");
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
@@ -89,6 +90,12 @@ const userSchema = new mongoose.Schema({
         enum: ['brother', 'father', 'mother', 'sister', 'others'],
         default: null,
         required: false
+    },
+    department: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'department',
+        required: false,
+        default: null
     },
     password: {
         type: String,

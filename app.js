@@ -11,6 +11,7 @@ const UserRoutes = require("./routes/user.routes");
 const SessionRoutes = require("./routes/session.routes");
 const FacultyRoutes = require("./routes/faculty.routes");
 const DepartmentRoutes = require("./routes/department.routes");
+const CourseRoutes = require("./routes/course.routes");
 
 
 const passport = require("passport");
@@ -88,6 +89,7 @@ const swaggerOptions = {
    app.use("/session", SessionRoutes);
    app.use("/faculty", FacultyRoutes);
    app.use("/department", DepartmentRoutes);
+   app.use("/course", CourseRoutes);
 
    app.use(errorHandler)
 

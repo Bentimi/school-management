@@ -31,7 +31,7 @@ const courseSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
-    depaertment: {
+    department: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Department',
         required: true

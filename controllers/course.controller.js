@@ -12,6 +12,7 @@ const create_Course = async (req, res, next) => {
             result
         })
     } catch (e) {
+        console.log(e)
         next (e)
     }
 }

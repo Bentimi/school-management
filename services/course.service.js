@@ -1,6 +1,7 @@
 const Course = require("../models/course.model");
 const User = require("../models/user.model");
-const AppError = require("../middleware/errorHandler.middleware");
+const Department = require("../models/department.model")
+const AppError = require("../utils/AppError.utils");
 const { uniqueCheck } = require("../utils/valueChecker");
 
 const createCourse = async (userId, data) => {
@@ -34,10 +35,25 @@ const createCourse = async (userId, data) => {
         throw new AppError("Course code exists", 409)
     }
 
+    const existingDepartment = await Department.findOne({
+        department: data.department
+    }).populate("faculty", "faculty")
+
+    if (!existingDepartment) {
+        throw new AppError("Department do not exist", 404)
+    }
+
+    if (existingDepartment.faculty.faculty !== data.faculty) {
+        throw new AppError("Faculty do not exist", 404)
+    }
+
     const newCourse = new Course({
         title: data.title,
         code: data.code,
-        department: data.dapartment,
+        isActive: data.isActive,
+        department: existingDepartment._id,
+        faculty: existingDepartment.faculty._id,
+        createdBy: userAuth._id
     })
 
     await newCourse.save()

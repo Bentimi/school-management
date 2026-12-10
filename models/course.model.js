@@ -12,7 +12,7 @@ const courseSchema = new mongoose.Schema({
         unique: true,
         uppercase: true
     },
-    leturerInCharge: {
+    lecturerInCharge: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         required: false

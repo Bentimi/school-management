@@ -16,8 +16,16 @@ const createCourse = async (userId, data) => {
         throw new AppError("Account not activated", 403)
     }
 
-    if (!data.title || !data.code || !data.department || !data.faculty) {
+    if (!data.title || !data.code || !data.faculty || !data.department) {
         throw new AppError("All fields required", 400)
+   }
+
+    // if (!data.title || !data.code || !data.lecturerIncharge || !data.department || !data.faculty) {
+    //     throw new AppError("All fields required", 400)
+    // }
+
+    if (!mongoose.Types.ObjectId.isValid(data.lecturerIncharge)) {
+        throw new Error("Invalid user", 400)
     }
 
     const existingCourse = await Course.findOne({
@@ -38,7 +46,7 @@ const createCourse = async (userId, data) => {
 
     const existingDepartment = await Department.findOne({
         department: data.department
-    }).populate("faculty", "faculty")
+    }).populate("faculty", "faculty").populate('users', 'last_name first_name')
 
     if (!existingDepartment) {
         throw new AppError("Department do not exist", 404)
@@ -47,6 +55,8 @@ const createCourse = async (userId, data) => {
     if (existingDepartment.faculty.faculty !== data.faculty) {
         throw new AppError("Faculty do not exist", 404)
     }
+
+    // const existingLecturer = existingDepartment.users.filter((lec) => lec._id ===  )
 
     const newCourse = new Course({
         title: data.title,
@@ -79,6 +89,7 @@ const allCourses = async (userId) => {
     .populate("lastUpdatedBy", "last_name first_name email")
     .populate("department", "department")
     .populate("faculty", "faculty")
+    .populate("lecturerInCharge", "first_name last_name")
     const total = courses.length;
     const active = courses.filter((c) => c.isActive).length;
     const inActive = total - active;
@@ -115,7 +126,9 @@ const editCourse = async (userId, data, courseId) => {
         throw new AppError("Invalid course", 400)
     }
 
-     if (!data.title || !data.code || !data.faculty || !data.department) {
+    console.log(data)
+
+     if (!data.title || !data.code || !data.faculty || !data.department || !data.lecturerInCharge) {
          throw new AppError("All fields required", 400)
     }
 
@@ -131,6 +144,18 @@ const editCourse = async (userId, data, courseId) => {
         throw new AppError('Course already exists', 409)
     }
 
+    // console.log(data.lecturerIncharge)
+    const existingUser = await User.findById(data.lecturerInCharge)
+
+    if (!existingUser) {
+        throw new AppError("User not found", 404)
+    }
+
+    if (existingUser.role !== 'lecturer') {
+        throw new AppError("Invalid lecturer", 400)
+    }
+
+
     const { department: departmentData, faculty:facultyData, ...restData } = data
     const updatedCourse =  await Course.findByIdAndUpdate(
         courseId,
@@ -143,6 +168,8 @@ const editCourse = async (userId, data, courseId) => {
         }
 
         )
+
+        console.log(updatedCourse)
     if (!updatedCourse) {
         throw new AppError("Course do not exist", 404)
     }

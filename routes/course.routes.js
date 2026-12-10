@@ -11,5 +11,7 @@ const courseValidation = require("../validations/course.validation");
 
 // Routes
 router.post('/add', csrfProtection, isAuth, courseValidation.courseSchemaValidation, courseController.create_Course)
+router.get('/', csrfProtection, isAuth, courseController.all_Courses)
+router.patch('/:id', csrfProtection, isAuth, courseValidation.courseSchemaValidation, courseController.edit_Course)
 
 module.exports = router;

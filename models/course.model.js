@@ -15,7 +15,7 @@ const courseSchema = new mongoose.Schema({
     leturerInCharge: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
-        required: true
+        required: false
     },
     createdBy: {
         type: mongoose.Schema.Types.ObjectId,
@@ -25,7 +25,7 @@ const courseSchema = new mongoose.Schema({
     lastUpdatedBy: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
-        required: true
+        required: false
     },
     isActive: {
         type: Boolean,

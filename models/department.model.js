@@ -31,4 +31,9 @@ const departmentSchema = new mongoose.Schema({
     versionKey: false
 });
 
+departmentSchema.virtual('users', {
+    ref: 'User',
+    localField: '_id',
+    foreignField: 'department'
+})
 module.exports = mongoose.model('Department', departmentSchema);

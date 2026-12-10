@@ -65,9 +65,17 @@ const allFaculty = async (userId, page, pageSize,search) => {
     }
 
     const faculty = await Faculty.find(queryFilter)
-    .populate("departments", 'department')
+    .populate({
+        path: "departments",
+        select: "department",
+        populate: {
+            path: 'users',
+            select: "first_name last_name email role"
+        }
+    })
     .populate("lastUpdatedBy", "first_name last_name email")
-        .populate("createdBy", "first_name last_name email")
+    .populate("createdBy", "first_name last_name email")
+    // .populate("users", "first_name last_name email role")
         .sort({ updatedAt: -1 })
         .skip((page - 1) * pageSize)
         .limit(pageSize)

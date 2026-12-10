@@ -17,6 +17,33 @@ const create_Course = async (req, res, next) => {
     }
 }
 
+const all_Courses = async (req, res, next) => {
+    try {
+        const userId = req.user.id
+        const result = await courseService.allCourses(userId)
+        res.success(result, "Courses retrieved successfully")
+    } catch (e) {
+        console.log(e)
+        next (e)
+    }
+}
+
+const edit_Course = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        const data = req.body;
+        const courseId = req.params.id;
+
+        const result = await courseService.editCourse(userId, data, courseId)
+        res.success(result, "Course Updated Successfully")
+    } catch (e) {
+        console.log(e)
+        next (e)
+    }
+}
+
 module.exports = {
-    create_Course
+    create_Course,
+    all_Courses,
+    edit_Course
 }

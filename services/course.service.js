@@ -3,6 +3,7 @@ const User = require("../models/user.model");
 const Department = require("../models/department.model")
 const AppError = require("../utils/AppError.utils");
 const { uniqueCheck } = require("../utils/valueChecker");
+const mongoose = require("mongoose")
 
 const createCourse = async (userId, data) => {
     const userAuth = await User.findById(userId);
@@ -15,7 +16,7 @@ const createCourse = async (userId, data) => {
         throw new AppError("Account not activated", 403)
     }
 
-    if (!data.title || !data.code || !data.lectuererInCharger || !data.dapartment || !data.faculty) {
+    if (!data.title || !data.code || !data.department || !data.faculty) {
         throw new AppError("All fields required", 400)
     }
 
@@ -60,11 +61,100 @@ const createCourse = async (userId, data) => {
 
     return {
         course: newCourse
+    }   
+}
+
+const allCourses = async (userId) => {
+    const userAuth = await User.findById(userId)
+    if (!userAuth) {
+        throw new AppError("User not found", 404)
     }
 
+    if (!userAuth.active) {
+        throw new AppError("Account not activated", 403)
+    }
+
+    const courses = await Course.find()
+    .populate("createdBy", "last_name first_name email")
+    .populate("lastUpdatedBy", "last_name first_name email")
+    .populate("department", "department")
+    .populate("faculty", "faculty")
+    const total = courses.length;
+    const active = courses.filter((c) => c.isActive).length;
+    const inActive = total - active;
+
+    if (!courses) {
+        throw new AppError("No course found", 404)
+    }
+
+    return {
+        courses,
+        active,
+        inActive,
+        total
+    }
+}
+
+const editCourse = async (userId, data, courseId) => {
+    const userAuth = await User.findById(userId);
+     if (!userAuth) {
+        throw new AppError("User not found", 404)
+     }
+
+     if (!userAuth.active) {
+        throw new AppError("Account not activated", 403);
+     }
+
+    //  const notAllowedRoles = ['user', 'student', 'principal', 'staff', 'aspirant', 'lecturer']
+
+     if (!userAuth.role === 'admin') {
+        throw new AppError("Forbidden Access", 403)
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(courseId)) {
+        throw new AppError("Invalid course", 400)
+    }
+
+     if (!data.title || !data.code || !data.faculty || !data.department) {
+         throw new AppError("All fields required", 400)
+    }
+
+    const existingCourse = await Course.findOne({
+        _id: {
+            $ne: courseId
+        },
+        title: uniqueCheck(data.title),
+        code: uniqueCheck(data.code)
+    })
+
+    if (existingCourse) {
+        throw new AppError('Course already exists', 409)
+    }
+
+    const { department: departmentData, faculty:facultyData, ...restData } = data
+    const updatedCourse =  await Course.findByIdAndUpdate(
+        courseId,
+        {
+            ...restData,
+            lastUpdatedBy: userAuth._id
+        }, {
+            returnDocument: "after",
+            revalidators: true
+        }
+
+        )
+    if (!updatedCourse) {
+        throw new AppError("Course do not exist", 404)
+    }
+
+    return {
+        course: updatedCourse
+    }
 
 }
 
 module.exports = {
-    createCourse
+    createCourse,
+    allCourses,
+    editCourse
 }

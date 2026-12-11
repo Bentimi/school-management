@@ -104,6 +104,10 @@ const userSchema = new mongoose.Schema({
     last_login: {
         type: Date,
         default: null
+    },
+    completed: {
+        type: Boolean,
+        default: false
     }
 }, {
     timestamps: true,

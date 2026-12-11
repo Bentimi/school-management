@@ -447,7 +447,8 @@ const editUser = async (userId, data, targetId) => {
         {
             ...restData,
             department: existingDepartment._id,
-            faculty: existingDepartment.faculty._id
+            faculty: existingDepartment.faculty._id,
+            completed: true
         },
         {
             returnDocument: 'after',
